@@ -60,3 +60,15 @@ export async function updateRole(id, role) {
         throw new Error("Error updating user: " + error.message);
     }
 }
+
+export async function findUserByEmailAndPassword(email, password) {
+    try {
+        const query = "SELECT * FROM users WHERE email = ? AND password = ?;";
+        const statement = database.prepare(query);
+        const user = statement.get(email, password);
+        return user;
+    } catch (error) {
+        console.log(error);
+        throw new Error("Error fetching user: " + error.message);
+    }
+}

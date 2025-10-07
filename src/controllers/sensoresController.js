@@ -11,10 +11,10 @@ const SensorSchema = z.object({
 export const getSensores = async (req, res) => {
     try {
         const sensores = await findAll();
-        res.status(200).json(sensores);
+        res.status(200).json({ success: true, data: sensores });
     } catch (error) {
         console.error(error);
-        res.status(500).json({ message: "Erro ao buscar sensores" });
+        res.status(500).json({ success: false, message: "Erro ao buscar sensores", error: error.message });
     }
 };
 
@@ -22,13 +22,13 @@ export const createSensor = async (req, res) => {
     try {
         const sensorData = SensorSchema.parse(req.body);
         const result = await create(sensorData);
-        res.status(201).json({ message: "Sensor criado", id: result.lastInsertRowid });
+        res.status(201).json({ success: true, message: "Sensor criado", id: result.lastInsertRowid });
     } catch (error) {
         if (error instanceof z.ZodError) {
-            return res.status(400).json({ message: "Erro de validação", details: error.errors });
+            return res.status(400).json({ success: false, message: "Erro de validação", details: error.errors });
         }
         console.error(error);
-        res.status(500).json({ message: "Erro ao criar sensor" });
+        res.status(500).json({ success: false, message: "Erro ao criar sensor", error: error.message });
     }
 };
 
@@ -37,14 +37,14 @@ export const updateSensor = async (req, res) => {
         const { id } = req.params;
         const sensorData = SensorSchema.parse(req.body);
         const result = await update(id, sensorData);
-        if (result.changes === 0) return res.status(404).json({ message: "Sensor não encontrado" });
-        res.status(200).json({ message: "Sensor atualizado" });
+        if (result.changes === 0) return res.status(404).json({ success: false, message: "Sensor não encontrado" });
+        res.status(200).json({ success: true, message: "Sensor atualizado" });
     } catch (error) {
         if (error instanceof z.ZodError) {
-            return res.status(400).json({ message: "Erro de validação", details: error.errors });
+            return res.status(400).json({ success: false, message: "Erro de validação", details: error.errors });
         }
         console.error(error);
-        res.status(500).json({ message: "Erro ao atualizar sensor" });
+        res.status(500).json({ success: false, message: "Erro ao atualizar sensor", error: error.message });
     }
 };
 
@@ -53,10 +53,12 @@ export const deleteSensor = async (req, res) => {
     try {
         const { id } = req.params;
         const result = await remove(id);
-        if (result.changes === 0) return res.status(404).json({ message: "Sensor não encontrado" });
-        res.status(200).json({ message: "Sensor deletado" });
+        if (result.changes === 0) return res.status(404).json({ success: false, message: "Sensor não encontrado" });
+        res.status(200).json({ success: true, message: "Sensor deletado" });
     } catch (error) {
-        console.error("Erro ao deletar sensor:", error); // <-- Adicione este log
-        res.status(500).json({ message: "Erro ao deletar sensor", error: error.message });
+        console.error("Erro ao deletar sensor:", error);
+        res.status(500).json({ success: false, message: "Erro ao deletar sensor", error: error.message });
     }
 };
+
+export { SensorSchema };

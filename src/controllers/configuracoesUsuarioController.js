@@ -12,10 +12,10 @@ const ConfiguracaoUsuarioSchema = z.object({
 export const getConfiguracoes = async (req, res) => {
     try {
         const configuracoes = await findAll();
-        res.status(200).json(configuracoes);
+        res.status(200).json({ success: true, data: configuracoes });
     } catch (error) {
         console.error(error);
-        res.status(500).json({ message: "Erro ao buscar configurações" });
+        res.status(500).json({ success: false, message: "Erro ao buscar configurações", error: error.message });
     }
 };
 
@@ -23,13 +23,13 @@ export const createConfiguracao = async (req, res) => {
     try {
         const configuracaoData = ConfiguracaoUsuarioSchema.parse(req.body);
         const result = await create(configuracaoData);
-        res.status(201).json({ message: "Configuração criada", id: result.lastInsertRowid });
+        res.status(201).json({ success: true, message: "Configuração criada", id: result.lastInsertRowid });
     } catch (error) {
         if (error instanceof z.ZodError) {
-            return res.status(400).json({ message: "Erro de validação", details: error.errors });
+            return res.status(400).json({ success: false, message: "Erro de validação", details: error.errors });
         }
         console.error(error);
-        res.status(500).json({ message: "Erro ao criar configuração" });
+        res.status(500).json({ success: false, message: "Erro ao criar configuração", error: error.message });
     }
 };
 
@@ -38,14 +38,14 @@ export const updateConfiguracao = async (req, res) => {
         const { id } = req.params;
         const configuracaoData = ConfiguracaoUsuarioSchema.parse(req.body);
         const result = await update(id, configuracaoData);
-        if (result.changes === 0) return res.status(404).json({ message: "Configuração não encontrada" });
-        res.status(200).json({ message: "Configuração atualizada" });
+        if (result.changes === 0) return res.status(404).json({ success: false, message: "Configuração não encontrada" });
+        res.status(200).json({ success: true, message: "Configuração atualizada" });
     } catch (error) {
         if (error instanceof z.ZodError) {
-            return res.status(400).json({ message: "Erro de validação", details: error.errors });
+            return res.status(400).json({ success: false, message: "Erro de validação", details: error.errors });
         }
         console.error(error);
-        res.status(500).json({ message: "Erro ao atualizar configuração" });
+        res.status(500).json({ success: false, message: "Erro ao atualizar configuração", error: error.message });
     }
 };
 
@@ -53,10 +53,12 @@ export const deleteConfiguracao = async (req, res) => {
     try {
         const { id } = req.params;
         const result = await remove(id);
-        if (result.changes === 0) return res.status(404).json({ message: "Configuração não encontrada" });
-        res.status(200).json({ message: "Configuração deletada" });
+        if (result.changes === 0) return res.status(404).json({ success: false, message: "Configuração não encontrada" });
+        res.status(200).json({ success: true, message: "Configuração deletada" });
     } catch (error) {
         console.error(error);
-        res.status(500).json({ message: "Erro ao deletar configuração" });
+        res.status(500).json({ success: false, message: "Erro ao deletar configuração", error: error.message });
     }
 };
+
+export { ConfiguracaoUsuarioSchema };

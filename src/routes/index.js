@@ -10,6 +10,7 @@ import configuracoesUsuarioRoutes from './configuracoesUsuarioRoutes.js';
 import mensagensMqttRoutes from './mensagensMqttRoutes.js';
 import notificacoesAppRoutes from './notificacoesAppRoutes.js';
 import sistemasIrrigacaoRoutes from './sistemasIrrigacaoRoutes.js';
+import authRoutes from './authRoutes.js';
 // Se você unificou as rotas de irrigadores e controles de irrigação,
 // não precisa importar controlesIrrigacaoRoutes separadamente.
 // Remova a linha abaixo se já incluiu as rotas de controle de irrigação em irrigadoresRoutes.js
@@ -23,6 +24,7 @@ router.use('/', sensoresRoutes);
 router.use('/', umidadeSoloRoutes);
 router.use('/', irrigadoresRoutes);
 router.use('/', configuracoesUsuarioRoutes);
+router.use('/', authRoutes);
 
 // Remova ou comente a linha abaixo se já está tudo em irrigadoresRoutes.js
 // router.use('/', controlesIrrigacaoRoutes);
